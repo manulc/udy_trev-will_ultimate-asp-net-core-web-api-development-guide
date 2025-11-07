@@ -1,0 +1,38 @@
+### Nota: Si usamos VSCode, es necesario instalar previamente la extensión "Rest Client".
+
+@HotelListing_Api_HostAddress = http://localhost:5197
+
+GET {{HotelListing_Api_HostAddress}}/api/hotels
+
+###
+
+POST {{HotelListing_Api_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "id": 3,
+  "name": "Grand Plaza",
+  "address": "123 Main St",
+  "rating": 4.5
+}
+
+###
+
+@id=3
+
+GET {{HotelListing_Api_HostAddress}}/api/hotels/{{id}}
+
+###
+
+PUT {{HotelListing_Api_HostAddress}}/api/hotels/{{id}}
+Content-Type: application/json
+
+{
+  "name": "Test Hotel",
+  "address": "456 Main St",
+  "rating": 4.3
+}
+
+###
+
+DELETE {{HotelListing_Api_HostAddress}}/api/hotels/{{id}}
