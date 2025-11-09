@@ -1,2 +1,40 @@
 - Docker.
 docker container run --name sql-server-2019 -d -p 1433:1433 -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=sa@12345" mcr.microsoft.com/mssql/server:2019-latest
+
+- Dotnet.
+
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.SqlServer":
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer -v 6.0.2
+
+Nota: Si no indicamos una versión específica, por defecto se intala la última versión del paquete.
+
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.Design":
+dotnet add package Microsoft.EntityFrameworkCore.Design -v 6.0.2
+
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
+dotnet add package Microsoft.Microsoft.VisualStudio.Web.CodeGeneration.Design -v 6.0.2
+
+- Elimina del proyecto el paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
+dotnet remove package Microsoft.VisualStudio.Web.CodeGeneration.Design
+
+- Instala de forma global (para todos los proyecto .NET) la última versión de la herramienta "dotnet-ef" (Herramienta de EF o Entity Framework):
+dotnet tool install [-g|--global] dotnet-ef
+
+Nota: Si no indicamos la opción [-g|--global], la herramienta se instalará únicamente y localmente para el proyecto actual.
+
+- Instala de forma global (para todos los proyecto .NET) la última versión de la herramienta "dotnet-aspnet-codegenerator" (Herramienta para hacer "Scaffolding"
+o Ingeniera Inversa y generar código automáticamente):
+dotnet tool install [-g|--global] dotnet-aspnet-codegenerator
+
+- Desinstala de forma global (para todos los proyecto .NET) el paquete "dotnet-aspnet-codegenerator":
+dotnet tool uninstall [-g|--global] dotnet-aspnet-codegenerator
+
+- Actualiza de forma global (para todos los proyecto .NET) a la última versión disponible el paquete "dotnet-aspnet-codegenerator":
+dotnet tool update [-g|--global] dotnet-aspnet-codegenerator
+
+- Genera automáticamente, mediante "Scaffolding" o Ingeniera Inversa, una clase Controlador de tipo API llamada "CountriesController" en el directorio "Controllers"
+a partir de la clase Modelo "Country" y la clase DbContext "HotelListingDbContext".
+dotnet aspnet-codegenerator controller -name CountriesController -async -api -m Country -dc HotelListingDbContext -outDir Controllers
+
+Nota: Si no indicamos la opción "-api", por defecto se crea un clase Controlador de tipo MVC.
+Nota: La opción "-async" es para que las acciones del controlador sean asíncronas (async-await, Task).
