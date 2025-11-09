@@ -1,64 +1,120 @@
-using HotelListing.Api.Data;
 using Microsoft.AspNetCore.Mvc;
+using HotelListing.Api.Data;
+using HotelListing.Api.Contracts;
+using AutoMapper;
+using HotelListing.Api.Models.Hotel;
 
-namespace HotelListing.Api.Controllers;
-
-[Route("api/[controller]")]
-[ApiController]
-public class HotelsController : ControllerBase
+namespace HotelListing.Api.Controllers
 {
-    private static List<Hotel> _hotels = new List<Hotel>
+    [Route("api/[controller]")]
+    [ApiController]
+    public class HotelsController : ControllerBase
     {
-        new Hotel { Id = 1, Name = "Grand Plaza", Address = "123 Main St", Rating = 4.5 },
-        new Hotel { Id = 2, Name = "Ocean View", Address = "456 Beach Rd", Rating = 4.8 }
-    };
+        private readonly IHotelsRepository _hotelsRepository;
+        private readonly ICountriesRepository _countriesRepository;
+        private readonly IMapper _mapper;
 
-    [HttpGet]
-    public ActionResult<IEnumerable<Hotel>> Get() => Ok(_hotels);
+        public HotelsController(
+            IHotelsRepository hotelsRepository,
+            ICountriesRepository countriesRepository,
+            IMapper mapper)
+        {
+            _hotelsRepository = hotelsRepository;
+            _countriesRepository = countriesRepository;
+            _mapper = mapper;
+        }
 
-    [HttpGet("{id}")]
-    public ActionResult<Hotel> Get(int id)
-    {
-        var hotel = _hotels.FirstOrDefault(hotel => hotel.Id == id);
+        // GET: api/Hotels
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotels()
+        {
+            List<Hotel> hotels = await _hotelsRepository.GetAllAsync();
 
-        return hotel is not null ? Ok(hotel) : NotFound();
+            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
+            return Ok(_mapper.Map<List<HotelDto>>(hotels)); // o directamente "return _mapper.Map<List<HotelDto>>(hotels);"
+        }
+
+        // GET: api/Hotels/5
+        // Nota: Cuando un método handler puede devolver más de un código de respuesta, es útil indicarlos de esta forma
+        // para que aparezcan en la documentación de Swagger.
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [HttpGet("{id}")]
+        public async Task<ActionResult<HotelDto>> GetHotel(int id)
+        {
+            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
+
+            if (hotel is null) // Equivalente a "hotel == null"
+            {
+                return NotFound();
+            }
+
+            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
+            return Ok(_mapper.Map<HotelDto>(hotel)); // o directamente "return _mapper.Map<HotelDto>(hotel);"
+        }
+
+        // PUT: api/Hotels/5
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutHotel(int id, RequestHotelDto updateHotelDto)
+        {
+            if (!await _countriesRepository.ExistsAsync(updateHotelDto.CountryId.Value))
+                return BadRequest();
+
+            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
+
+            if (hotel is null) // Equivalente a "hotel == null"
+            {
+                return NotFound();
+            }
+
+            // Mapea instancias en dirección updateHotelDto -> hotel.
+            _mapper.Map(updateHotelDto, hotel);
+
+            await _hotelsRepository.UpdateAsync(hotel);
+
+            return NoContent();
+        }
+
+        // POST: api/Hotels
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [HttpPost]
+        public async Task<ActionResult<HotelDto>> PostHotel(RequestHotelDto createHotelDto)
+        {
+            if (!await _countriesRepository.ExistsAsync(createHotelDto.CountryId.Value))
+                return BadRequest();
+
+            Hotel hotel = _mapper.Map<Hotel>(createHotelDto);
+
+            await _hotelsRepository.CreateAsync(hotel);
+
+            var hotelDto = _mapper.Map<HotelDto>(hotel);
+
+            return CreatedAtAction("GetHotel", new { id = hotelDto.Id }, hotelDto);
+        }
+
+        // DELETE: api/Hotels/5
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteHotel(int id)
+        {
+            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
+
+            if (hotel is null) // Equivalente a "hotel == null"
+            {
+                return NotFound();
+            }
+
+            await _hotelsRepository.DeleteAsync(hotel);
+
+            return NoContent();
+        }
+
     }
-
-    [HttpPost]
-    public ActionResult<Hotel> Post([FromBody] Hotel newHotel)
-    {
-        if (_hotels.Any(hotel => hotel.Id == newHotel.Id))
-            return BadRequest("Hotel with this Id already exists");
-
-        _hotels.Add(newHotel);
-
-        return CreatedAtAction(nameof(Get), new { id = newHotel.Id }, newHotel);
-    }
-
-    [HttpPut("{id}")]
-    public ActionResult Put(int id, [FromBody] Hotel updatedHotel)
-    {
-        var existingHotel = _hotels.Find(hotel => hotel.Id == id);
-        if (existingHotel == null) // o "existingHotel is null"
-            return NotFound();
-
-        existingHotel.Name = updatedHotel.Name;
-        existingHotel.Address = updatedHotel.Address;
-        existingHotel.Rating = updatedHotel.Rating;
-
-        return NoContent();
-    }
-
-    [HttpDelete("{id}")]
-    public ActionResult Delete(int id)
-    {
-        var existingHotel = _hotels.FirstOrDefault(hotel => hotel.Id == id);
-        if (existingHotel is null) // o "existingHotel == null"
-            return NotFound(new { message = "Hotel not found" });
-
-        _hotels.Remove(existingHotel);
-
-        return NoContent();
-    }
-
 }

@@ -21,9 +21,12 @@ builder.Services.AddSwaggerGen();
 // Servicio que registra nuestro Mapeador personalizado permitiendo la Inyección de Dependencias.
 builder.Services.AddAutoMapper(typeof(MapperConfig));
 
-// Servicio que crea y registra una instancia de tipo "CountryRepository", que implementa la interfaz "ICountryRepository", para cada petición http ("Scoped") permitiendo
+// Servicio que crea y registra una instancia de tipo "CountriesRepository", que implementa la interfaz "ICountriesRepository", para cada petición http ("Scoped") permitiendo
 // la Inyección de Dependencias.
-builder.Services.AddScoped<ICountryRepository, CountryRepository>();
+builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
+// Servicio que crea y registra una instancia de tipo "HotelsRepository", que implementa la interfaz "IHotelsRepository", para cada petición http ("Scoped") permitiendo
+// la Inyección de Dependencias.
+builder.Services.AddScoped<IHotelsRepository, HotelsRepository>();
 
 var app = builder.Build();
 

@@ -24,7 +24,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return _context.SaveChangesAsync();
     }
 
-    public async Task<bool> ExistsAsync(int id) => await GetByIdAsync(id) is null; // "is null" es equivalente a "== null".
+    public async Task<bool> ExistsAsync(int id) => await GetByIdAsync(id) is not null; // "is not null" es equivalente a "!= null".
 
     public Task<List<T>> GetAllAsync() => _context.Set<T>().ToListAsync();
 
