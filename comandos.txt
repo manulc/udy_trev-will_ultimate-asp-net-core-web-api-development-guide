@@ -14,6 +14,9 @@ dotnet add package Microsoft.EntityFrameworkCore.Design -v 6.0.2
 - Instala en el proyecto la version 6.0.2 del paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
 dotnet add package Microsoft.Microsoft.VisualStudio.Web.CodeGeneration.Design -v 6.0.2
 
+- Instala en el proyecto la version 11.0.0 del paquete "AutoMapper.Extensions.Microsoft.DependencyInjection":
+dotnet add package AutoMapper.Extensions.Microsoft.DependencyInjection -v 11.0.0
+
 - Elimina del proyecto el paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
 dotnet remove package Microsoft.VisualStudio.Web.CodeGeneration.Design
 

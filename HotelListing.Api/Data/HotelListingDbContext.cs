@@ -9,10 +9,10 @@ public class HotelListingDbContext : DbContext
 
     }
     
-    // Propiedad para indicar a EF que cree una tabla en la base de datos con nombre "Hotels" a partir del modelo o entidad "Hotel".
+    // Propiedad para indicar a EF que cree una tabla en la base de datos con nombre "Hotels" a partir de la entidad "Hotel".
     public DbSet<Hotel> Hotels { get; set; }
 
-    // Propiedad para indicar a EF que cree una tabla en la base de datos con nombre "Countries" a partir del modelo o entidad "Country".
+    // Propiedad para indicar a EF que cree una tabla en la base de datos con nombre "Countries" a partir de la entidad "Country".
     public DbSet<Country> Countries { get; set; }
 
     // Sobrescribimos este método de la clase base o padre "DbContext" para insertar algunos datos de prueba en las tablas

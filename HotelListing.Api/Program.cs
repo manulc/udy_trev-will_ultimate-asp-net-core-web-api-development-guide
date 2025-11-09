@@ -1,4 +1,7 @@
+using HotelListing.Api.Configurations;
+using HotelListing.Api.Contracts;
 using HotelListing.Api.Data;
+using HotelListing.Api.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +17,13 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Servicio que registra nuestro Mapeador personalizado permitiendo la Inyección de Dependencias.
+builder.Services.AddAutoMapper(typeof(MapperConfig));
+
+// Servicio que crea y registra una instancia de tipo "CountryRepository", que implementa la interfaz "ICountryRepository", para cada petición http ("Scoped") permitiendo
+// la Inyección de Dependencias.
+builder.Services.AddScoped<ICountryRepository, CountryRepository>();
 
 var app = builder.Build();
 

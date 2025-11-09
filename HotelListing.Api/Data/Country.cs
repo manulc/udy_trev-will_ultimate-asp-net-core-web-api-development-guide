@@ -9,9 +9,9 @@ public class Country
     public string Name { get; set; }
     public string ShortName { get; set; }
 
-    // Relación uno a muchos entre el modelo "Country" (uno) y el modelo "Hotel" (muchos).
-    // Nota: Para que se cree la clave foránea de la relación, basta con crear al menos una propiedad de navegavilidad (en esta clase modelo
-    // o en la clase modelo del otro lado de la relación). Si se crea en ámbas clases modelo de la relación, entonces la relación es bidireccional.
+    // Relación uno a muchos entre la entidad "Country" (uno) y la entidad "Hotel" (muchos).
+    // Nota: Para que se cree la clave foránea de la relación, basta con crear al menos una propiedad de navegavilidad (en esta clase entidad
+    // o en la clase entidad del otro lado de la relación). Si se crea en ámbas clases entidad de la relación, entonces la relación es bidireccional.
     
     // Propiedad de navegabilidad 1 -> N.
     public List<Hotel> Hotels { get; set; }

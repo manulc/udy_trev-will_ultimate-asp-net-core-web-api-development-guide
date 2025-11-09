@@ -1,19 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using HotelListing.Api.Data;
-
-/*
-    Esta clase Controlador ha sido generada automáticamente mediante "Scaffolding", o Ingeniera Inversa, usando la herramienta
-    "aspnet-codegenerator" y el comando de Dotnet:
-    
-    dotnet aspnet-codegenerator controller -name CountriesController -async -api -m Country -dc HotelListingDbContext -outDir Controllers
-
-    En este caso, se ha generado una clase Controlador de tipo API llamada "CountriesController" en el directorio "Controllers" a partir de
-    la clase Modelo "Country" y la clase DbContext "HotelListingDbContext".
-
-    Nota: Si no indicamos la opción "-api", por defecto se crea un clase Controlador de tipo MVC.
-    Nota: La opción "-async" es para que las acciones del controlador sean asíncronas (async-await, Task).
-*/
+using HotelListing.Api.Models.Country;
+using AutoMapper;
+using HotelListing.Api.Contracts;
 
 namespace HotelListing.Api.Controllers
 {
@@ -21,61 +10,58 @@ namespace HotelListing.Api.Controllers
     [ApiController]
     public class CountriesController : ControllerBase
     {
-        private readonly HotelListingDbContext _context;
+        private readonly ICountryRepository _countryRepository;
+        private readonly IMapper _mapper;
 
-        public CountriesController(HotelListingDbContext context)
+        public CountriesController(ICountryRepository countryRepository, IMapper mapper)
         {
-            _context = context;
+            _countryRepository = countryRepository;
+            _mapper = mapper;
         }
 
         // GET: api/Countries
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Country>>> GetCountries()
+        public async Task<ActionResult<IEnumerable<CountryDto>>> GetCountries()
         {
-            return await _context.Countries.ToListAsync();
+            var countries = await _countryRepository.GetAllAsync();
+
+            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
+            return _mapper.Map<List<CountryDto>>(countries); // o "return Ok(_mapper.Map<List<CountryDto>>(countries));"
         }
 
         // GET: api/Countries/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Country>> GetCountry(int id)
+        public async Task<ActionResult<CountryDetailsDto>> GetCountry(int id)
         {
-            var country = await _context.Countries.FindAsync(id);
+            // Nota: Por defecto, EF no incluye los datos de las relaciones de las entidades. Para que se incluyan,
+            // tenemos que indicarlo a través de su método "Include".
+            var country = await _countryRepository.GetDetailsById(id);
+                
+            if (country == null)
+            {
+                return NotFound();
+            }
+
+            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
+            return _mapper.Map<CountryDetailsDto>(country); // o "return Ok(_mapper.Map<CountryDetailsDto>(country));"
+        }
+
+        // PUT: api/Countries/5
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutCountry(int id, RequestCountryDto updateCountryDto)
+        {
+            var country = await _countryRepository.GetByIdAsync(id);
 
             if (country == null)
             {
                 return NotFound();
             }
 
-            return country;
-        }
+            // Mapea instancias en dirección updateCountryDto -> country.
+            _mapper.Map(updateCountryDto, country);
 
-        // PUT: api/Countries/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutCountry(int id, Country country)
-        {
-            if (id != country.Id)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(country).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!CountryExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            await _countryRepository.UpdateAsync(country);
 
             return NoContent();
         }
@@ -83,33 +69,38 @@ namespace HotelListing.Api.Controllers
         // POST: api/Countries
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<Country>> PostCountry(Country country)
+        public async Task<ActionResult<Country>> PostCountry(RequestCountryDto createCountryDto)
         {
-            _context.Countries.Add(country);
-            await _context.SaveChangesAsync();
+            // Se comenta porque, ahora, en vez de realizar el mapeo manual, lo hacemos automáticamente a través de AutoMapper.
+            /*var country = new Country
+            {
+                Name = createCountryDto.Name,
+                ShortName = createCountryDto.ShortName
+            };*/
 
-            return CreatedAtAction("GetCountry", new { id = country.Id }, country);
+            var country = _mapper.Map<Country>(createCountryDto);
+
+            await _countryRepository.CreateAsync(country);
+
+            var countryDto = _mapper.Map<CountryDto>(country);
+
+            return CreatedAtAction("GetCountry", new { id = countryDto.Id }, countryDto);
         }
 
         // DELETE: api/Countries/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCountry(int id)
         {
-            var country = await _context.Countries.FindAsync(id);
+            var country = await _countryRepository.GetByIdAsync(id);
+
             if (country == null)
             {
                 return NotFound();
             }
 
-            _context.Countries.Remove(country);
-            await _context.SaveChangesAsync();
+            await _countryRepository.DeleteAsync(country);
 
             return NoContent();
-        }
-
-        private bool CountryExists(int id)
-        {
-            return _context.Countries.Any(e => e.Id == id);
         }
     }
 }
