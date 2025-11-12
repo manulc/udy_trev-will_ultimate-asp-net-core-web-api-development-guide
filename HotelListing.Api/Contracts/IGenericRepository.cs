@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace HotelListing.Api.Contracts;
 
 // Contrato con métodos de repositorio comúnes para todas las entidades.
@@ -9,5 +11,5 @@ public interface IGenericRepository<T> where T : class
     Task<T> CreateAsync(T entity);
     Task UpdateAsync(T entity);
     Task DeleteAsync(T entity);
-    Task<bool> ExistsAsync(int id);
+    Task<bool> AnyAsync(Expression<Func<T, bool>> predicate);
 }

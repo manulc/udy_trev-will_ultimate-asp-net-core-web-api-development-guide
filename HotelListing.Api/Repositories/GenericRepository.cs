@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using HotelListing.Api.Contracts;
 using HotelListing.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         return _context.SaveChangesAsync();
     }
 
-    public async Task<bool> ExistsAsync(int id) => await GetByIdAsync(id) is not null; // "is not null" es equivalente a "!= null".
+    // Si no es necesario obtener la entidad de la base de datos, la consulta SQL que genera el método "Any" y "AnyAsync" de EF
+    // es la más adecuada ya que no realiza un "SELECT".
+    public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate) => _context.Set<T>().AnyAsync(predicate);
 
     public Task<List<T>> GetAllAsync() => _context.Set<T>().ToListAsync();
 

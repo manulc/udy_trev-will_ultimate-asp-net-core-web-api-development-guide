@@ -3,21 +3,29 @@ docker container run --name sql-server-2019 -d -p 1433:1433 -e "ACCEPT_EULA=Y" -
 
 - Dotnet.
 
-- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.SqlServer":
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.SqlServer" o la actualiza a esa versión:
 dotnet add package Microsoft.EntityFrameworkCore.SqlServer -v 6.0.2
 
-Nota: Si no indicamos una versión específica, por defecto se intala la última versión del paquete.
+Nota: Si no indicamos una versión específica, por defecto se instala la última versión del paquete o se actualiza a la última versión del paquete.
 Nota: Si usamos VSCode, podemos instalar paquetes en el proyecto usando la opción "NuGet: Add NuGet Package" de la extensión "C# Dev kit" que se encuenta
 en la Paleta de Comandos de VSCode.
+Nota: Si usamos VSCode, podemos actualizar paquetes en el proyecto usando la opción "NuGet: Update NuGet Package" de la extensión "C# Dev kit" que se encuenta
+en la Paleta de Comandos de VSCode.
 
-- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.Design":
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.Design" o la actualiza a esa versión:
 dotnet add package Microsoft.EntityFrameworkCore.Design -v 6.0.2
 
-- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design" o la actualiza a esa versión:
 dotnet add package Microsoft.Microsoft.VisualStudio.Web.CodeGeneration.Design -v 6.0.2
 
-- Instala en el proyecto la version 11.0.0 del paquete "AutoMapper.Extensions.Microsoft.DependencyInjection":
-dotnet add package AutoMapper.Extensions.Microsoft.DependencyInjection -v 11.0.0
+- Instala en el proyecto la version 12.0.0 del paquete "AutoMapper.Extensions.Microsoft.DependencyInjection" o la actualiza a esa versión:
+dotnet add package AutoMapper.Extensions.Microsoft.DependencyInjection -v 12.0.0
+
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.AspNetCore.Identity.EntityFrameworkCore" o la actualiza a esa versión:
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore -v 6.0.2
+
+- Instala en el proyecto la version 6.0.3 del paquete "Microsoft.AspNetCore.Authentication.JwtBearer" o la actualiza a esa versión:
+dotnet add package MMicrosoft.AspNetCore.Authentication.JwtBearer -v 6.0.3
 
 - Elimina del proyecto el paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
 dotnet remove package Microsoft.VisualStudio.Web.CodeGeneration.Design
@@ -50,3 +58,12 @@ Nota: La opción "-async" es para que las acciones del controlador sean asíncro
 - Genera automáticamente, mediante "Scaffolding" o Ingeniera Inversa, una clase Controlador de tipo API llamada "HotelsController" en el directorio "Controllers"
 a partir de la clase Modelo "Hotel" y la clase DbContext "HotelListingDbContext".
 dotnet aspnet-codegenerator controller -name HotelsController -async -api -m Hotel -dc HotelListingDbContext -outDir Controllers
+
+- Crea un archivo de migraciones llamado "AddedDefaultRoles":
+ dotnet ef migrations add AddedDefaultRoles
+
+- Elimina el último archivo de migraciones creado que aún no se ha aplicado a la base de datos:
+dotnet ef migrations remove
+
+- Aplica las migraciones pendientes a la base de datos:
+dotnet ef database update

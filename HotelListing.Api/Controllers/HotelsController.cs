@@ -3,9 +3,11 @@ using HotelListing.Api.Data;
 using HotelListing.Api.Contracts;
 using AutoMapper;
 using HotelListing.Api.Models.Hotel;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HotelListing.Api.Controllers
 {
+    //[Authorize] // Si ponemos este Atributo o Decorador a nivel de clase Controlador, todos los endpoints del controlador estarán protegidos y requerirán autenticación.
     [Route("api/[controller]")]
     [ApiController]
     public class HotelsController : ControllerBase
@@ -55,13 +57,14 @@ namespace HotelListing.Api.Controllers
 
         // PUT: api/Hotels/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [Authorize] // Este endpoint está protegido y requiere autenticación.
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPut("{id}")]
         public async Task<IActionResult> PutHotel(int id, RequestHotelDto updateHotelDto)
         {
-            if (!await _countriesRepository.ExistsAsync(updateHotelDto.CountryId.Value))
+            if (!await _countriesRepository.AnyAsync(country => country.Id == updateHotelDto.CountryId))
                 return BadRequest();
 
             Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
@@ -81,12 +84,13 @@ namespace HotelListing.Api.Controllers
 
         // POST: api/Hotels
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [Authorize] // Este endpoint está protegido y requiere autenticación.
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPost]
         public async Task<ActionResult<HotelDto>> PostHotel(RequestHotelDto createHotelDto)
         {
-            if (!await _countriesRepository.ExistsAsync(createHotelDto.CountryId.Value))
+            if (!await _countriesRepository.AnyAsync(country => country.Id == createHotelDto.CountryId))
                 return BadRequest();
 
             Hotel hotel = _mapper.Map<Hotel>(createHotelDto);
@@ -99,6 +103,7 @@ namespace HotelListing.Api.Controllers
         }
 
         // DELETE: api/Hotels/5
+        [Authorize(Roles = "Administrator")] // Este endpoint está protegido y requiere autenticación y que el usuario autenticado tenga el role "Administrator".
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpDelete("{id}")]

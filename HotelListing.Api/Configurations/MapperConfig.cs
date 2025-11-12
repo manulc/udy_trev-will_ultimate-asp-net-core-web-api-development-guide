@@ -2,6 +2,7 @@ using AutoMapper;
 using HotelListing.Api.Data;
 using HotelListing.Api.Models.Country;
 using HotelListing.Api.Models.Hotel;
+using HotelListing.Api.Models.User;
 
 namespace HotelListing.Api.Configurations;
 
@@ -16,5 +17,7 @@ public class MapperConfig : Profile
 
         CreateMap<Hotel, HotelDto>(); // Mapea en dirección Hotel -> HotelDto.
         CreateMap<RequestHotelDto, Hotel>(); // Mapea en dirección RequestHotelDto -> Hotel.
+
+        CreateMap<RegisterUserDto, ApiUser>(); // Mapea en dirección RegisterUserDto -> ApiUser.
     }
 }
