@@ -3,6 +3,30 @@ docker container run --name sql-server-2019 -d -p 1433:1433 -e "ACCEPT_EULA=Y" -
 
 - Dotnet.
 
+- Crea un proyecto .NET de tipo Librería llamadao "HostelListing.Api.Data":
+dotnet new classlib -n HostelListing.Api.Data
+
+- Agrega el proyecto "HostelListing.Api.Data" al proyecto Solución:
+dotnet sln add HostelListing.Api.Data\HostelListing.Api.Data.csproj
+
+- Agrega al proyecto "HotelListing.Api" la referencia del proyecto librería "HostelListing.Api.Data":
+dotnet add HotelListing.Api\HotelListing.Api.csproj reference HostelListing.Api.Data\HostelListing.Api.Data.csproj
+
+- Elimina del proyecto "HotelListing.Api" la referencia del proyecto librería "HostelListing.Api.Data":
+dotnet remove HotelListing.Api\HotelListing.Api.csproj reference HotelListing.Api.Data\HotelListing.Api.Data.csproj
+
+- Crea un proyecto .NET de tipo Librería llamadao "HostelListing.Api.Core":
+dotnet new classlib -n HostelListing.Api.Core
+
+- Agrega el proyecto "HotelListing.Api.Core" al proyecto Solución:
+dotnet sln add HotelListing.Api.Core\HotelListing.Api.Core.csproj
+
+- Agrega al proyecto "HotelListing.Api" la referencia del proyecto librería "HostelListing.Api.Core":
+dotnet add HotelListing.Api\HotelListing.Api.csproj reference HostelListing.Api.Core\HostelListing.Api.Core.csproj
+
+- Agrega al proyecto "HotelListing.Api.Core" la referencia del proyecto librería "HostelListing.Api.Data":
+dotnet add HotelListing.Api.Core\HotelListing.Api.Core.csproj reference HotelListing.Api.Data\HotelListing.Api.Data.csproj
+
 - Instala en el proyecto la version 6.0.2 del paquete "Microsoft.EntityFrameworkCore.SqlServer" o la actualiza a esa versión:
 dotnet add package Microsoft.EntityFrameworkCore.SqlServer -v 6.0.2
 
@@ -26,6 +50,30 @@ dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore -v 6.0.2
 
 - Instala en el proyecto la version 6.0.3 del paquete "Microsoft.AspNetCore.Authentication.JwtBearer" o la actualiza a esa versión:
 dotnet add package MMicrosoft.AspNetCore.Authentication.JwtBearer -v 6.0.3
+
+- Instala en el proyecto la version 5.0.0 del paquete "Serilog.AspNetCore" o la actualiza a esa versión:
+dotnet add package Serilog.AspNetCore -v 5.0.0
+
+- Instala en el proyecto la version 3.3.0 del paquete "Serilog.Expressions" o la actualiza a esa versión:
+dotnet add package Serilog.Expressions -v 3.3.0
+
+- Instala en el proyecto la version 5.1.1 del paquete "Serilog.Sinks.Seq" o la actualiza a esa versión:
+dotnet add package Serilog.Sinks.Seq -v 5.1.1
+
+- Instala en el proyecto la version 5.0.0 del paquete "Microsoft.AspNetCore.Mvc.Versioning" o la actualiza a esa versión:
+dotnet add package Microsoft.AspNetCore.Mvc.Versioning -v 5.0.0
+
+- Instala en el proyecto la version 5.0.0 del paquete "Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" o la actualiza a esa versión:
+dotnet add package Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer -v 5.0.0
+
+- Instala en el proyecto la version 8.0.8 del paquete "Microsoft.AspNetCore.OData" o la actualiza a esa versión:
+dotnet add package Microsoft.AspNetCore.OData -v 8.0.8
+
+- Instala en el proyecto la version 6.0.2 del paquete "AspNetCore.HealthChecks.SqlServer" o la actualiza a esa versión:
+dotnet add package AspNetCore.HealthChecks.SqlServer -v 6.0.2
+
+- Instala en el proyecto la version 6.0.2 del paquete "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" o la actualiza a esa versión:
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore -v 6.0.2
 
 - Elimina del proyecto el paquete "Microsoft.VisualStudio.Web.CodeGeneration.Design":
 dotnet remove package Microsoft.VisualStudio.Web.CodeGeneration.Design
@@ -67,3 +115,13 @@ dotnet ef migrations remove
 
 - Aplica las migraciones pendientes a la base de datos:
 dotnet ef database update
+
+- Genera los archivos para su despliegue en Producción.
+dotnet publish
+
+Nota: La configuración de construcción por defecto es "Release", que es la configuración más adecuada para Producción.
+Nota: Los archivos se generan dentro de la ruta de directorios "bin/Release/net<version>/publish".
+Nota: Si queremos ejecutar la aplicación en Windows o Linux, ejecutamos directamente los ejecutables correspondientes, es decir, HotelListing.Api.exe en Windows
+o HotelListing.Api en Linux.
+Nota: Si quueremos ejecutar la aplicación independientemente del SO, tenemos que ejecutar el archivo .dll (HotelListing.Api.dll) sobre la plataforma .NET usando dotnet:
+dotnet HotelListing.Api.dll

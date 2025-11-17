@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using HotelListing.Api.Data;
-using HotelListing.Api.Contracts;
-using AutoMapper;
-using HotelListing.Api.Models.Hotel;
+using HotelListing.Api.Core.Models.Hotel;
 using Microsoft.AspNetCore.Authorization;
+using HotelListing.Api.Core.Contracts;
 
 namespace HotelListing.Api.Controllers
 {
@@ -12,48 +10,23 @@ namespace HotelListing.Api.Controllers
     [ApiController]
     public class HotelsController : ControllerBase
     {
-        private readonly IHotelsRepository _hotelsRepository;
-        private readonly ICountriesRepository _countriesRepository;
-        private readonly IMapper _mapper;
+        private readonly IHotelService _hotelService;
 
-        public HotelsController(
-            IHotelsRepository hotelsRepository,
-            ICountriesRepository countriesRepository,
-            IMapper mapper)
-        {
-            _hotelsRepository = hotelsRepository;
-            _countriesRepository = countriesRepository;
-            _mapper = mapper;
-        }
+        public HotelsController(IHotelService hotelService) => _hotelService = hotelService;
 
         // GET: api/Hotels
+        // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotels()
-        {
-            List<Hotel> hotels = await _hotelsRepository.GetAllAsync();
-
-            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
-            return Ok(_mapper.Map<List<HotelDto>>(hotels)); // o directamente "return _mapper.Map<List<HotelDto>>(hotels);"
-        }
+        public async Task<ActionResult<IEnumerable<HotelDto>>> GetHotels() => Ok(await _hotelService.GetAllAsync<HotelDto>()); // o directamente "await _hotelService.GetAllAsync<HotelDto>();"
 
         // GET: api/Hotels/5
         // Nota: Cuando un método handler puede devolver más de un código de respuesta, es útil indicarlos de esta forma
         // para que aparezcan en la documentación de Swagger.
+        // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpGet("{id}")]
-        public async Task<ActionResult<HotelDto>> GetHotel(int id)
-        {
-            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
-
-            if (hotel is null) // Equivalente a "hotel == null"
-            {
-                return NotFound();
-            }
-
-            // Nota: Si no se indica un código de respuesta http, por defecto es OK (200).
-            return Ok(_mapper.Map<HotelDto>(hotel)); // o directamente "return _mapper.Map<HotelDto>(hotel);"
-        }
+        public async Task<ActionResult<HotelDto>> GetHotel(int id) => Ok(await _hotelService.GetByIdAsync<HotelDto>(id)); // o directamente "await _hotelService.GetByIdAsync<HotelDto>(id);"
 
         // PUT: api/Hotels/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
@@ -64,20 +37,7 @@ namespace HotelListing.Api.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutHotel(int id, RequestHotelDto updateHotelDto)
         {
-            if (!await _countriesRepository.AnyAsync(country => country.Id == updateHotelDto.CountryId))
-                return BadRequest();
-
-            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
-
-            if (hotel is null) // Equivalente a "hotel == null"
-            {
-                return NotFound();
-            }
-
-            // Mapea instancias en dirección updateHotelDto -> hotel.
-            _mapper.Map(updateHotelDto, hotel);
-
-            await _hotelsRepository.UpdateAsync(hotel);
+            await _hotelService.UpdateAsync(id, updateHotelDto);
 
             return NoContent();
         }
@@ -90,16 +50,9 @@ namespace HotelListing.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<HotelDto>> PostHotel(RequestHotelDto createHotelDto)
         {
-            if (!await _countriesRepository.AnyAsync(country => country.Id == createHotelDto.CountryId))
-                return BadRequest();
+            var hotelDto = await _hotelService.CreateAsync(createHotelDto);
 
-            Hotel hotel = _mapper.Map<Hotel>(createHotelDto);
-
-            await _hotelsRepository.CreateAsync(hotel);
-
-            var hotelDto = _mapper.Map<HotelDto>(hotel);
-
-            return CreatedAtAction("GetHotel", new { id = hotelDto.Id }, hotelDto);
+            return CreatedAtAction(nameof(GetHotel), new { id = hotelDto.Id }, hotelDto);
         }
 
         // DELETE: api/Hotels/5
@@ -109,17 +62,9 @@ namespace HotelListing.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteHotel(int id)
         {
-            Hotel hotel = await _hotelsRepository.GetByIdAsync(id);
-
-            if (hotel is null) // Equivalente a "hotel == null"
-            {
-                return NotFound();
-            }
-
-            await _hotelsRepository.DeleteAsync(hotel);
+            await _hotelService.DeleteByIdAsync(id);
 
             return NoContent();
         }
-
     }
 }
